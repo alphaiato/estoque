@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <!--
+    WiX installer skeleton for InventoryApp.
+    Replace UpgradeCode GUID with a stable GUID for your product line.
+    Ensure WiX Toolset is installed (candle.exe and light.exe) to compile.
+  -->
+  <Product Id="*" Name="InventoryApp" Language="1033" Version="1.0.0.0" Manufacturer="YourCompany" UpgradeCode="d3d9c1aa-5f2b-4c6a-9b1e-7a2f0e9b4f12">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine"/>
+
+    <MediaTemplate/>
+
+    <!-- UI with license requires an RTF file; place it at installer\License.rtf -->
+    <UIRef Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="..\installer\License.rtf" />
+
+    <!-- Directories -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFilesFolder">
+        <Directory Id="INSTALLFOLDER" Name="InventoryApp"/>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="InventoryApp"/>
+      </Directory>
+    </Directory>
+
+    <!-- Files and components -->
+    <DirectoryRef Id="INSTALLFOLDER">
+      <!-- Main executable component (contains exe and icon file) -->
+      <Component Id="MainExecutable" Guid="{0b6f6b2a-4c3a-4af6-8f2a-3b1e4b8a2c01}">
+        <File Id="InventoryExeFile" Source="..\dist\InventoryApp.exe" KeyPath="yes" />
+        <File Id="AppIconFile" Source="..\assets\inventory_icon.ico" KeyPath="no" />
+        <RemoveFolder Id="RemoveInstallFolder" On="uninstall"/>
+      </Component>
+      <!-- Registry marker in separate component (so only one keypath per component) -->
+      <Component Id="RegistryMarker" Guid="{a1c9d4e3-2b7f-4c5d-9f3b-9c2e6a7b8d02}">
+        <RegistryValue Root="HKLM" Key="Software\InventoryApp" Name="installed" Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+    </DirectoryRef>
+
+  <!-- Icon resource -->
+  <Icon Id="AppIcon" SourceFile="..\assets\inventory_icon.ico" />
+  <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
+    <!-- Start Menu shortcut folder creation -->
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="ProgramMenuDir" Guid="{d4e5f6a7-8b9c-4d0e-9f1a-2b3c4d5e6f07}">
+        <CreateFolder/>
+        <RemoveFolder Id="RemoveProgramMenuFolder" On="uninstall" />
+        <!-- Use HKCU registry value as KeyPath for user-profile component -->
+        <RegistryValue Root="HKCU" Key="Software\InventoryApp\InstalledFolders" Name="ProgramMenu" Type="string" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="ProductFeature" Title="InventoryApp" Level="1">
+      <ComponentRef Id="MainExecutable"/>
+      <ComponentRef Id="RegistryMarker"/>
+      <ComponentRef Id="ProgramMenuDir"/>
+    </Feature>
+
+    <!-- Major upgrade handling -->
+    <MajorUpgrade AllowDowngrades="no" DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+
+    <!-- Add uninstall registry entry and ARP information -->
+  <Property Id="ARPCOMMENTS" Value="Simple inventory application." />
+  <Property Id="ARPCONTACT" Value="support@example.com" />
+  </Product>
+</Wix>

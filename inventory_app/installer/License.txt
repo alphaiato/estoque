@@ -1,0 +1,3 @@
+InventoryApp Installer License
+
+Replace this with your license text.
